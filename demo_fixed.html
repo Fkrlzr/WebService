@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demo API Testing - RESTful Web Service</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.9;
+      }
+
+      .server-status {
+        margin-top: 15px;
+        padding: 10px 20px;
+        border-radius: 5px;
+        display: inline-block;
+        font-weight: bold;
+      }
+
+      .server-online {
+        background: #4ade80;
+        color: #166534;
+      }
+
+      .server-offline {
+        background: #f87171;
+        color: #7f1d1d;
+      }
+
+      .content {
+        padding: 30px;
+      }
+
+      .alert {
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-weight: 500;
+      }
+
+      .alert-error {
+        background: #fee;
+        border-left: 4px solid #dc3545;
+        color: #721c24;
+      }
+
+      .alert-warning {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        color: #856404;
+      }
+
+      .alert-success {
+        background: #d1e7dd;
+        border-left: 4px solid #28a745;
+        color: #0f5132;
+      }
+
+      .section {
+        margin-bottom: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 5px solid #667eea;
+      }
+
+      .section h2 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.5em;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+      }
+
+      button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        color: white;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-get {
+        background: #28a745;
+      }
+
+      .btn-post {
+        background: #007bff;
+      }
+
+      .btn-put {
+        background: #ffc107;
+        color: #333;
+      }
+
+      .btn-delete {
+        background: #dc3545;
+      }
+
+      .btn-clear {
+        background: #6c757d;
+      }
+
+      .input-group {
+        margin-bottom: 15px;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .input-group input,
+      .input-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        font-size: 1em;
+        font-family: inherit;
+      }
+
+      .input-group input:focus,
+      .input-group textarea:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .response-box {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 20px;
+        border-radius: 8px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9em;
+        max-height: 500px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        margin-top: 15px;
+      }
+
+      .status-success {
+        color: #4ade80;
+        font-weight: bold;
+      }
+
+      .status-error {
+        color: #f87171;
+        font-weight: bold;
+      }
+
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        vertical-align: middle;
+        margin-left: 10px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .highlight {
+        background: #fff3cd;
+        padding: 15px;
+        border-left: 4px solid #ffc107;
+        border-radius: 5px;
+        margin: 15px 0;
+      }
+
+      .highlight strong {
+        color: #856404;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🚀 Demo API Testing</h1>
+        <p>RESTful Web Service - Products CRUD Operations</p>
+        <div id="serverStatus" class="server-status server-offline">
+          ⏳ Checking Server...
+        </div>
+      </div>
+
+      <div class="content">
+        <div id="connectionAlert" style="display: none"></div>
+
+        <!-- GET ALL PRODUCTS -->
+        <div class="section">
+          <h2>📋 1. GET - Ambil Semua Products</h2>
+          <div class="button-group">
+            <button class="btn-get" onclick="getAllProducts()">
+              GET All Products
+            </button>
+          </div>
+          <div
+            id="getAllResponse"
+            class="response-box"
+            style="display: none"
+          ></div>
+        </div>
+
+        <!-- GET BY ID -->
+        <div class="section">
+          <h2>🔍 2. GET - Ambil Product by ID</h2>
+          <div class="input-group">
+            <label>Product ID:</label>
+            <input
+              type="number"
+              id="getProductId"
+              placeholder="Masukkan ID (contoh: 1)"
+              value="1"
+            />
+          </div>
+          <div class="button-group">
+            <button class="btn-get" onclick="getProductById()">
+              GET Product by ID
+            </button>
+          </div>
+          <div
+            id="getByIdResponse"
+            class="response-box"
+            style="display: none"
+          ></div>
+        </div>
+
+        <!-- CREATE -->
+        <div class="section">
+          <h2>➕ 3. POST - Buat Product Baru (CREATE)</h2>
+          <div class="input-group">
+            <label>Nama Product:</label>
+            <input
+              type="text"
+              id="createName"
+              placeholder="Contoh: Gaming Chair"
+            />
+          </div>
+          <div class="input-group">
+            <label>Deskripsi:</label>
+            <textarea
+              id="createDescription"
+              rows="2"
+              placeholder="Deskripsi product..."
+            ></textarea>
+          </div>
+          <div class="input-group">
+            <label>Harga:</label>
+            <input
+              type="number"
+              id="createPrice"
+              placeholder="Contoh: 2500000"
+            />
+          </div>
+          <div class="input-group">
+            <label>Stok:</label>
+            <input type="number" id="createStock" placeholder="Contoh: 20" />
+          </div>
+          <div class="input-group">
+            <label>Kategori:</label>
+            <input
+              type="text"
+              id="createCategory"
+              placeholder="Contoh: Furniture"
+            />
+          </div>
+          <div class="button-group">
+            <button class="btn-post" onclick="createProduct()">
+              POST Create Product
+            </button>
+          </div>
+          <div
+            id="createResponse"
+            class="response-box"
+            style="display: none"
+          ></div>
+        </div>
+
+        <!-- UPDATE - HIGHLIGHTED -->
+        <div
+          class="section"
+          style="border-left-color: #ffc107; background: #fffbf0"
+        >
+          <h2 style="color: #856404">✏️ 4. PUT - Update Product (UPDATE) ⭐</h2>
+          <div class="highlight">
+            <strong>⚠️ PENTING:</strong> Ini adalah endpoint UPDATE yang
+            diwajibkan untuk testing. Pastikan Anda merekam proses ini sebagai
+            bukti bahwa endpoint UPDATE berfungsi dengan baik!
+          </div>
+          <div class="input-group">
+            <label>Product ID yang akan diupdate:</label>
+            <input
+              type="number"
+              id="updateId"
+              placeholder="Masukkan ID product yang akan diupdate"
+              value=""
+            />
+          </div>
+          <div class="input-group">
+            <label>Nama Product (baru):</label>
+            <input type="text" id="updateName" placeholder="Nama baru" />
+          </div>
+          <div class="input-group">
+            <label>Deskripsi (baru):</label>
+            <textarea
+              id="updateDescription"
+              rows="2"
+              placeholder="Deskripsi baru..."
+            ></textarea>
+          </div>
+          <div class="input-group">
+            <label>Harga (baru):</label>
+            <input type="number" id="updatePrice" placeholder="Harga baru" />
+          </div>
+          <div class="input-group">
+            <label>Stok (baru):</label>
+            <input type="number" id="updateStock" placeholder="Stok baru" />
+          </div>
+          <div class="input-group">
+            <label>Kategori (baru):</label>
+            <input
+              type="text"
+              id="updateCategory"
+              placeholder="Kategori baru"
+            />
+          </div>
+          <div class="button-group">
+            <button class="btn-put" onclick="updateProduct()">
+              PUT Update Product
+            </button>
+            <button class="btn-get" onclick="verifyUpdate()">
+              Verifikasi Update (GET by ID)
+            </button>
+          </div>
+          <div
+            id="updateResponse"
+            class="response-box"
+            style="display: none"
+          ></div>
+        </div>
+
+        <!-- DELETE -->
+        <div class="section">
+          <h2>🗑️ 5. DELETE - Hapus Product</h2>
+          <div class="input-group">
+            <label>Product ID yang akan dihapus:</label>
+            <input
+              type="number"
+              id="deleteId"
+              placeholder="Masukkan ID product yang akan dihapus"
+            />
+          </div>
+          <div class="button-group">
+            <button class="btn-delete" onclick="deleteProduct()">
+              DELETE Product
+            </button>
+          </div>
+          <div
+            id="deleteResponse"
+            class="response-box"
+            style="display: none"
+          ></div>
+        </div>
+
+        <!-- ALL RESPONSES -->
+        <div class="section">
+          <h2>📊 Response Log</h2>
+          <button class="btn-clear" onclick="clearAllResponses()">
+            Clear All Responses
+          </button>
+          <div id="allResponses" class="response-box">
+            Responses akan muncul di sini...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const BASE_URL = "http://localhost:3000/api/products";
+      let responseLog = [];
+      let serverOnline = false;
+
+      // Check server status on load
+      async function checkServerStatus() {
+        const statusEl = document.getElementById("serverStatus");
+        const alertEl = document.getElementById("connectionAlert");
+
+        try {
+          const response = await fetch("http://localhost:3000/", {
+            method: "GET",
+            mode: "cors",
+          });
+
+          if (response.ok) {
+            serverOnline = true;
+            statusEl.className = "server-status server-online";
+            statusEl.innerHTML = "✅ Server Online (Port 3000)";
+            alertEl.style.display = "none";
+
+            // Auto load products
+            getAllProducts();
+          } else {
+            throw new Error("Server responded with error");
+          }
+        } catch (error) {
+          serverOnline = false;
+          statusEl.className = "server-status server-offline";
+          statusEl.innerHTML = "❌ Server Offline";
+
+          alertEl.style.display = "block";
+          alertEl.className = "alert alert-error";
+          alertEl.innerHTML = `
+                    <strong>⚠️ Server Tidak Terhubung!</strong><br>
+                    <p style="margin-top: 10px;">Pastikan server sudah running dengan menjalankan:</p>
+                    <code style="background: #333; color: #0f0; padding: 5px 10px; border-radius: 3px; display: inline-block; margin-top: 5px;">npm start</code>
+                    <p style="margin-top: 10px;">Server harus berjalan di <strong>http://localhost:3000</strong></p>
+                    <button onclick="checkServerStatus()" style="margin-top: 10px; padding: 8px 16px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        🔄 Cek Ulang Koneksi
+                    </button>
+                `;
+
+          console.error("Server connection error:", error);
+        }
+      }
+
+      function addToLog(method, endpoint, status, response) {
+        const timestamp = new Date().toLocaleTimeString("id-ID");
+        const statusClass = status < 400 ? "status-success" : "status-error";
+        const log = `[${timestamp}] ${method} ${endpoint}\nStatus: ${status}\nResponse:\n${JSON.stringify(
+          response,
+          null,
+          2
+        )}\n${"=".repeat(80)}\n`;
+        responseLog.unshift(log);
+        document.getElementById("allResponses").innerHTML =
+          responseLog.join("\n");
+      }
+
+      function showError(responseBox, message) {
+        responseBox.style.display = "block";
+        responseBox.innerHTML = `<span class="status-error">✗ Error: ${message}</span>\n\n`;
+
+        if (!serverOnline) {
+          responseBox.innerHTML += `
+⚠️ TROUBLESHOOTING:
+1. Pastikan server sudah running: npm start
+2. Server harus berjalan di http://localhost:3000
+3. Cek console browser (F12) untuk detail error
+4. Restart server jika perlu
+
+Untuk menjalankan server:
+1. Buka terminal/PowerShell
+2. Navigasi ke folder project
+3. Jalankan: npm start
+4. Tunggu sampai muncul: "Server is running on http://localhost:3000"
+5. Refresh halaman ini
+                `;
+        }
+      }
+
+      async function getAllProducts() {
+        const responseBox = document.getElementById("getAllResponse");
+        responseBox.style.display = "block";
+        responseBox.innerHTML = 'Loading... <div class="loading"></div>';
+
+        try {
+          const response = await fetch(BASE_URL, {
+            method: "GET",
+            mode: "cors",
+          });
+          const data = await response.json();
+
+          let html = `<span class="status-success">✓ Status: ${response.status} ${response.statusText}</span>\n\n`;
+          html += JSON.stringify(data, null, 2);
+
+          responseBox.innerHTML = html;
+          addToLog("GET", "/api/products", response.status, data);
+
+          serverOnline = true;
+          document.getElementById("serverStatus").className =
+            "server-status server-online";
+          document.getElementById("serverStatus").innerHTML =
+            "✅ Server Online (Port 3000)";
+        } catch (error) {
+          showError(responseBox, error.message);
+          addToLog("GET", "/api/products", 0, { error: error.message });
+          serverOnline = false;
+        }
+      }
+
+      async function getProductById() {
+        const id = document.getElementById("getProductId").value;
+        const responseBox = document.getElementById("getByIdResponse");
+
+        if (!id) {
+          alert("Masukkan Product ID!");
+          return;
+        }
+
+        responseBox.style.display = "block";
+        responseBox.innerHTML = 'Loading... <div class="loading"></div>';
+
+        try {
+          const response = await fetch(`${BASE_URL}/${id}`, {
+            method: "GET",
+            mode: "cors",
+          });
+          const data = await response.json();
+
+          let html = `<span class="${
+            response.ok ? "status-success" : "status-error"
+          }">Status: ${response.status} ${response.statusText}</span>\n\n`;
+          html += JSON.stringify(data, null, 2);
+
+          responseBox.innerHTML = html;
+          addToLog("GET", `/api/products/${id}`, response.status, data);
+        } catch (error) {
+          showError(responseBox, error.message);
+          addToLog("GET", `/api/products/${id}`, 0, { error: error.message });
+        }
+      }
+
+      async function createProduct() {
+        const name = document.getElementById("createName").value;
+        const description = document.getElementById("createDescription").value;
+        const price = document.getElementById("createPrice").value;
+        const stock = document.getElementById("createStock").value;
+        const category = document.getElementById("createCategory").value;
+
+        if (!name || !price || !stock) {
+          alert("Nama, Harga, dan Stok wajib diisi!");
+          return;
+        }
+
+        const responseBox = document.getElementById("createResponse");
+        responseBox.style.display = "block";
+        responseBox.innerHTML = 'Creating... <div class="loading"></div>';
+
+        try {
+          const response = await fetch(BASE_URL, {
+            method: "POST",
+            mode: "cors",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              name,
+              description,
+              price: parseFloat(price),
+              stock: parseInt(stock),
+              category,
+            }),
+          });
+          const data = await response.json();
+
+          let html = `<span class="${
+            response.ok ? "status-success" : "status-error"
+          }">Status: ${response.status} ${response.statusText}</span>\n\n`;
+          html += JSON.stringify(data, null, 2);
+
+          responseBox.innerHTML = html;
+          addToLog("POST", "/api/products", response.status, data);
+
+          if (response.ok) {
+            document.getElementById("updateId").value = data.data.id;
+            alert(`✓ Product berhasil dibuat dengan ID: ${data.data.id}`);
+          }
+        } catch (error) {
+          showError(responseBox, error.message);
+          addToLog("POST", "/api/products", 0, { error: error.message });
+        }
+      }
+
+      async function updateProduct() {
+        const id = document.getElementById("updateId").value;
+        const name = document.getElementById("updateName").value;
+        const description = document.getElementById("updateDescription").value;
+        const price = document.getElementById("updatePrice").value;
+        const stock = document.getElementById("updateStock").value;
+        const category = document.getElementById("updateCategory").value;
+
+        if (!id) {
+          alert("Masukkan Product ID yang akan diupdate!");
+          return;
+        }
+
+        const responseBox = document.getElementById("updateResponse");
+        responseBox.style.display = "block";
+        responseBox.innerHTML = 'Updating... <div class="loading"></div>';
+
+        try {
+          const body = {};
+          if (name) body.name = name;
+          if (description) body.description = description;
+          if (price) body.price = parseFloat(price);
+          if (stock) body.stock = parseInt(stock);
+          if (category) body.category = category;
+
+          const response = await fetch(`${BASE_URL}/${id}`, {
+            method: "PUT",
+            mode: "cors",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(body),
+          });
+          const data = await response.json();
+
+          let html = `<span class="${
+            response.ok ? "status-success" : "status-error"
+          }">Status: ${response.status} ${response.statusText}</span>\n\n`;
+          html += JSON.stringify(data, null, 2);
+
+          responseBox.innerHTML = html;
+          addToLog("PUT", `/api/products/${id}`, response.status, data);
+
+          if (response.ok) {
+            alert(
+              '✓ Product berhasil diupdate! Klik "Verifikasi Update" untuk melihat perubahan.'
+            );
+          }
+        } catch (error) {
+          showError(responseBox, error.message);
+          addToLog("PUT", `/api/products/${id}`, 0, { error: error.message });
+        }
+      }
+
+      async function verifyUpdate() {
+        const id = document.getElementById("updateId").value;
+        if (!id) {
+          alert("Masukkan Product ID terlebih dahulu!");
+          return;
+        }
+
+        document.getElementById("getProductId").value = id;
+        await getProductById();
+      }
+
+      async function deleteProduct() {
+        const id = document.getElementById("deleteId").value;
+
+        if (!id) {
+          alert("Masukkan Product ID yang akan dihapus!");
+          return;
+        }
+
+        if (!confirm(`Yakin ingin menghapus product dengan ID ${id}?`)) {
+          return;
+        }
+
+        const responseBox = document.getElementById("deleteResponse");
+        responseBox.style.display = "block";
+        responseBox.innerHTML = 'Deleting... <div class="loading"></div>';
+
+        try {
+          const response = await fetch(`${BASE_URL}/${id}`, {
+            method: "DELETE",
+            mode: "cors",
+          });
+          const data = await response.json();
+
+          let html = `<span class="${
+            response.ok ? "status-success" : "status-error"
+          }">Status: ${response.status} ${response.statusText}</span>\n\n`;
+          html += JSON.stringify(data, null, 2);
+
+          responseBox.innerHTML = html;
+          addToLog("DELETE", `/api/products/${id}`, response.status, data);
+
+          if (response.ok) {
+            alert("✓ Product berhasil dihapus!");
+          }
+        } catch (error) {
+          showError(responseBox, error.message);
+          addToLog("DELETE", `/api/products/${id}`, 0, {
+            error: error.message,
+          });
+        }
+      }
+
+      function clearAllResponses() {
+        responseLog = [];
+        document.getElementById("allResponses").innerHTML =
+          "Responses akan muncul di sini...";
+      }
+
+      // Check server on page load
+      window.onload = function () {
+        checkServerStatus();
+      };
+    </script>
+  </body>
+</html>
